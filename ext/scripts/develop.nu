@@ -1,7 +1,20 @@
 #!/usr/bin/env nu
 
 # Develop utility.
-export def main [path: string] {
+# `develop <path>` prompts for a devShell, `develop <path> <shell>` enters it,
+# `develop <path> <shell> <command> ...` runs the command in it.
+export def --wrapped main [path: string, shell?: string, ...command: string] {
+    if ($shell != null) {
+        let ref = $"path:($path)#($shell)"
+        if ($command | is-empty) {
+            print $"Entering (ansi green)($shell)(ansi reset)..."
+            nix develop --no-write-lock-file $ref
+        } else {
+            nix develop --no-write-lock-file $ref --command ...$command
+        }
+        return
+    }
+
     let devShells = list-shells $path
 
     if ($devShells | is-empty) {

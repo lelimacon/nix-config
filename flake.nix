@@ -16,6 +16,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Prebuilt nix-index database, used by comma and nix-locate.
+    nix-index-database =
+    {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # TODO: Add?
     #nix-flatpak.url = "github:gmodena/nix-flatpak/main";
 

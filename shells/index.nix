@@ -8,6 +8,7 @@ let
   brainfuck-shell = import ./brainfuck.nix { inherit pkgs; };
   dotnet-shell = import ./dotnet.nix { inherit pkgs; };
   go-shell = import ./go.nix { inherit pkgs; };
+  janet-shell = import ./janet.nix { inherit pkgs; };
   web-shell = import ./web.nix { inherit pkgs; };
 in
 {
@@ -15,6 +16,7 @@ in
   brainfuck = brainfuck-shell;
   dotnet = dotnet-shell;
   go = go-shell;
+  janet = janet-shell;
   web = web-shell;
 
   # Combined shells.

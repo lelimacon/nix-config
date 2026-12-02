@@ -6,7 +6,7 @@ tasks:
     dir: ..
     desc: "Run `develop` script with root path."
     cmds:
-      - nu ext/scripts/develop.nu .
+      - nu ext/scripts/develop.nu . {{.CLI_ARGS}}
 
   where:
     desc: "Run `where` script with root path."

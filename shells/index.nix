@@ -4,6 +4,7 @@
   ...
 }:
 let
+  baml-shell = import ./baml.nix { inherit pkgs; };
   beam-shell = import ./beam.nix { inherit pkgs; };
   brainfuck-shell = import ./brainfuck.nix { inherit pkgs; };
   dotnet-shell = import ./dotnet.nix { inherit pkgs; };
@@ -12,6 +13,7 @@ let
   web-shell = import ./web.nix { inherit pkgs; };
 in
 {
+  baml = baml-shell;
   beam = beam-shell;
   brainfuck = brainfuck-shell;
   dotnet = dotnet-shell;

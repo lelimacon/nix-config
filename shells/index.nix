@@ -10,6 +10,7 @@ let
   dotnet-shell = import ./dotnet.nix { inherit pkgs; };
   go-shell = import ./go.nix { inherit pkgs; };
   janet-shell = import ./janet.nix { inherit pkgs; };
+  verse-shell = import ./verse { inherit pkgs; };
   web-shell = import ./web.nix { inherit pkgs; };
 in
 {
@@ -19,6 +20,7 @@ in
   dotnet = dotnet-shell;
   go = go-shell;
   janet = janet-shell;
+  verse = verse-shell;
   web = web-shell;
 
   # Combined shells.

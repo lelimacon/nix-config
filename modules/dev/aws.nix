@@ -2,14 +2,14 @@
 {
   pkgs,
   pkgs-unstable,
-  pkgs-ext,
+  #pkgs-ext,
   ...
 }:
 {
-  environment.systemPackages = with pkgs;
+  environment.systemPackages =
   [
     pkgs-unstable.awscli2 # AWS CLI unified tool.
-    ssm-session-manager-plugin
+    pkgs.ssm-session-manager-plugin
 
     (pkgs-unstable.aws-sam-cli.overrideAttrs (old: {
       disabledTests = (old.disabledTests or []) ++ [
@@ -18,7 +18,7 @@
       ];
     })) # CLI tool for local development and testing.
 
-    pkgs-ext.aws-login # Pick an AWS profile and SSO-login (source it to export AWS_PROFILE).
+    #pkgs-ext.aws-login # Sourced from Nushell's config.
   ];
 
   environment.variables =

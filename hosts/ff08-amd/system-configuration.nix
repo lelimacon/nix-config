@@ -44,6 +44,7 @@
     #../../modules/dev/go.nix
     ../../modules/dev/gtk.nix
     #../../modules/dev/java.nix
+    #../../modules/dev/k8s.nix
     ../../modules/dev/nix.nix
     #../../modules/dev/rust.nix
     ../../modules/dev/versioning.nix

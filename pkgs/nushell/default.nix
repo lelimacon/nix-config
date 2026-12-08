@@ -41,6 +41,9 @@ wrappers.wrappers.nushell.wrap
       alias nix-dirt    = dirt --dir ~/.config --verbosity files
       alias what        = bash ${toString ../../ext/scripts/what.sh}
 
+      # aws-login must be a custom --env command (not the packaged binary) to export AWS_PROFILE.
+      source ${toString ../../ext/scripts/aws-login.nu}
+
       # Load private config (env.nu creates it if missing).
       source "${privateConfigPath}"
 

@@ -27,4 +27,5 @@ in
   firefox = import ./firefox { inherit config pkgs wrappers; };
 
   netpad = pkgs.callPackage ./netpad { };
+  malloy-cli = import ./malloy-cli { inherit pkgs; };
 }

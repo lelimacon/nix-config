@@ -28,4 +28,5 @@ in
 
   netpad = pkgs.callPackage ./netpad { };
   malloy-cli = import ./malloy-cli { inherit pkgs; };
+  temper = import ./temper { inherit pkgs; };
 }

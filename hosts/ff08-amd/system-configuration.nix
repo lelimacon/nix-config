@@ -47,6 +47,7 @@
     #../../modules/dev/k8s.nix
     ../../modules/dev/nix.nix
     #../../modules/dev/rust.nix
+    #../../modules/dev/temper.nix
     ../../modules/dev/versioning.nix
     ../../modules/dev/web.nix
 

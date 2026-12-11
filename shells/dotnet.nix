@@ -7,6 +7,7 @@ let
   [
     dotnetCorePackages.sdk_8_0
     dotnetCorePackages.sdk_9_0
+    dotnetCorePackages.sdk_10_0
   ];
 in
 pkgs.mkShell
@@ -23,6 +24,6 @@ pkgs.mkShell
   shellHook =
   ''
     export DOTNET_ROOT="${dotnet-sdks}/share/dotnet";
-    export PATH="$PATH:/home/$USER/.dotnet/tools";
+    export PATH="$PATH:$HOME/.dotnet/tools";
   '';
 }

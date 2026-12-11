@@ -62,6 +62,7 @@
 
     ../../modules/social/chrome-linux.nix
     ../../modules/social/firefox.nix
+    #../../modules/social/ladybird.nix
     ../../modules/social/play.nix
     ../../modules/social/slack.nix
     ../../modules/social/teams.nix

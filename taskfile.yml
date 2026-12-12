@@ -17,7 +17,7 @@ tasks:
     cmds:
       - nix flake metadata
       - nix flake show
-      - task: system:show
+      - task: host:show
 
   list:
     desc: "List packages installed in system profile."
@@ -32,16 +32,16 @@ tasks:
   diff:
     desc: "Build system configuration, do not activate but show changes."
     cmds:
-      - task: system:diff
+      - task: host:diff
 
   update:
     desc: "Update all flake inputs and reconcile host locks."
     cmds:
       - nix flake update
-      - task: system:lock
+      - task: host:lock
 
   lock:
     desc: "Reconcile flake.lock without upgrading inputs."
     cmds:
       - nix flake lock
-      - task: system:lock
+      - task: host:lock

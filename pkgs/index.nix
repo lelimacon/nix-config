@@ -26,6 +26,7 @@ in
   vscodium = import ./vscodium { inherit config pkgs wrappers; };
   firefox = import ./firefox { inherit config pkgs wrappers; };
 
+  invokeai = pkgs.callPackage ./invokeai { };
   netpad = pkgs.callPackage ./netpad { };
   malloy-cli = import ./malloy-cli { inherit pkgs; };
   temper = import ./temper { inherit pkgs; };

@@ -30,6 +30,7 @@
 
     ../../modules/dev/ai.nix
     ../../modules/dev/ai-local.nix
+    ../../modules/dev/ai-imgen.nix
     ../../modules/dev/android.nix
     #../../modules/dev/aws.nix
     #../../modules/dev/beam.nix

@@ -52,16 +52,6 @@
 
     # Git log formatting: https://gist.github.com/niun/ca61a37791ff1fdc9b33
     "gl" = "git log --graph --pretty=format:'%Cgreen%ad%Creset %C(auto)%h %s %C(bold black)<%aN>%C(auto)%d%Creset' --date=format-local:'%Y-%m-%d %H:%M'";
-
-    # Dev shells.
-    "dev" = "develop ${toString ../..}";
-    "dev-builder" = "nix develop path:${toString ../../shells/gtk}    --command gnome-builder";
-    "dev-rider"   = "nix develop path:${toString ../../shells/dotnet} --command rider";
-    "dev-rover"   = "nix develop path:${toString ../../shells/rust}   --command rust-rover";
-    "dev-unity"   = "nix develop path:${toString ../../shells/dotnet} --command unityhub";
-
-    # Scripts.
-    "nix-dirt" = "dirt --dir ~/.config --verbosity files";
   };
 
   environment.variables =

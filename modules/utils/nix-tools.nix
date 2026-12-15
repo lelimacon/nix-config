@@ -2,18 +2,49 @@
 {
   inputs,
   pkgs,
+  pkgs-ext,
   ...
 }:
 let
+  inherit (import ../../lib/wrapping.nix { inherit pkgs; }) pkgAlias;
+
   nix-index-database = inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system};
   comma = nix-index-database.comma-with-db;
   nix-index = nix-index-database.nix-index-with-db;
+
+  # This repository, as of the last switch.
+  root = "${../..}";
+
+  # `dev [shell] [command ...]`: enter or run in one of this repository's dev shells.
+  dev = pkgAlias "dev" "${pkgs-ext.develop}/bin/develop ${root}";
+
+  # `run <package> [args ...]`: `nix run` one of this repository's packages.
+  run = pkgs.writeShellScriptBin "run"
+  ''
+    package="$1"
+    shift
+    exec nix run "path:${root}#$package" -- "$@"
+  '';
+
+  # Lists files in ~/.config not managed by Nix.
+  nix-dirt = pkgAlias "nix-dirt" "${pkgs-ext.dirt}/bin/dirt --dir ~/.config --verbosity files";
+
+  # Run as a plain script so it uses the system `nix-locate` (with its database),
+  # not the database-less one the `what` package bundles.
+  what = pkgAlias "what" "${pkgs.bash}/bin/bash ${../../ext/scripts/what.sh}";
 in
 {
   environment.systemPackages =
   [
     # General.
     comma # run any program, `$ , fastfetch`.
+
+    # Ext.
+    pkgs-ext.develop
+    dev
+    run
+    nix-dirt
+    what
 
     # CLI tools.
     pkgs.nix-du # used with alias to generate graph.

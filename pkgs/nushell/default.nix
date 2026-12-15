@@ -32,15 +32,6 @@ wrappers.wrappers.nushell.wrap
   "config.nu".content =
     (builtins.readFile ./config.nu)
     + ''
-      # Shell aliases referencing Nix store paths.
-      alias dev         = develop ${toString ../..}
-      alias dev-builder = nix develop path:${toString ../../shells/gtk}    --command gnome-builder
-      alias dev-rider   = nix develop path:${toString ../../shells/dotnet} --command rider
-      alias dev-rover   = nix develop path:${toString ../../shells/rust}   --command rust-rover
-      alias dev-unity   = nix develop path:${toString ../../shells/dotnet} --command unityhub
-      alias nix-dirt    = dirt --dir ~/.config --verbosity files
-      alias what        = bash ${toString ../../ext/scripts/what.sh}
-
       # aws-login must be a custom --env command (not the packaged binary) to export AWS_PROFILE.
       source ${toString ../../ext/scripts/aws-login.nu}
 

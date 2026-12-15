@@ -27,9 +27,7 @@
     fontconfig # list fonts with `fc-list`.
     openssl # SSL & TLS library.
     cocogitto # cli tools for conventional commit and semver.
-    pkgs-ext.develop
     pkgs-ext.dirt
-    pkgs-ext.what
     pkgs-ext.where
 
     # TUI file explorers.

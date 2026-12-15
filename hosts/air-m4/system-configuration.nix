@@ -26,6 +26,7 @@
     #../../modules/dev/android.nix
     ../../modules/dev/aws.nix
     ../../modules/dev/beam.nix
+    ../../modules/dev/benchmarking.nix
     ../../modules/dev/console.nix
     ../../modules/dev/containerization-docker-darwin.nix
     #../../modules/dev/containerization-podman-darwin.nix

@@ -7,6 +7,7 @@
 }:
 let
   starship = import ./starship { inherit pkgs wrappers; };
+  goose-lang = import ./goose-lang { inherit pkgs; };
 in
 {
   inherit starship;
@@ -32,3 +33,5 @@ in
   temper = import ./temper { inherit pkgs; };
   bend = import ./bend { inherit pkgs; };
 }
+# Only where a release is available.
+// pkgs.lib.optionalAttrs (pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform goose-lang) { inherit goose-lang; }

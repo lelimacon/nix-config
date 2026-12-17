@@ -19,8 +19,22 @@ let
   dev = pkgAlias "dev" "${pkgs-ext.develop}/bin/develop ${root}";
 
   # `run <package> [args ...]`: `nix run` one of this repository's packages.
+  # `run help [package]`: show usage, or build the package and print its binary's path.
   run = pkgs.writeShellScriptBin "run"
   ''
+    if [ "$1" = "help" ] || [ $# -eq 0 ]; then
+      if [ -z "''${2:-}" ]; then
+        echo "Usage:"
+        echo "  run <package> [args ...]  Run one of nix-config's packages."
+        echo "  run help <package>        Print the path of the package's binary."
+        exit
+      fi
+      out="$(nix build --no-link --print-out-paths "path:${root}#$2" | head -n 1)"
+      program="$(nix eval --raw "path:${root}#$2" --apply 'p: p.meta.mainProgram or (builtins.parseDrvName p.name).name')"
+      echo "$out/bin/$program"
+      exit
+    fi
+
     package="$1"
     shift
     exec nix run "path:${root}#$package" -- "$@"

@@ -28,7 +28,7 @@ in
 
     # Coding agents.
     opencode
-    goose-cli # configured at `~/.config/goose/config.yaml`.
+    #goose-cli # (clashes with goose-lang) configured at `~/.config/goose/config.yaml`.
     qwen-code
     pkgs-unstable.pi-coding-agent
   ];

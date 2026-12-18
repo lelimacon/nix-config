@@ -113,6 +113,7 @@
     {
       inherit system;
       pkgs = get-pkgs nixpkgs system;
+      pkgs-unstable = get-pkgs nixpkgs-unstable system;
     });
   };
 }

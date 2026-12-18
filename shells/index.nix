@@ -1,6 +1,7 @@
 # Index of all dev shells.
 {
   pkgs,
+  pkgs-unstable,
   ...
 }:
 let
@@ -11,6 +12,7 @@ let
   go-shell = import ./go.nix { inherit pkgs; };
   haskell-shell = import ./haskell.nix { inherit pkgs; };
   janet-shell = import ./janet.nix { inherit pkgs; };
+  odin-shell = import ./odin.nix { inherit pkgs pkgs-unstable; };
   verse-shell = import ./verse { inherit pkgs; };
   web-shell = import ./web.nix { inherit pkgs; };
 in
@@ -22,6 +24,7 @@ in
   go = go-shell;
   haskell = haskell-shell;
   janet = janet-shell;
+  odin = odin-shell;
   verse = verse-shell;
   web = web-shell;
 

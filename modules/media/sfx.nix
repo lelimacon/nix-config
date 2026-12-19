@@ -8,5 +8,6 @@
   [
     musescore
     pkgs-unstable.audacity
+    reco # audio recording GUI.
   ];
 }

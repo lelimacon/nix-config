@@ -38,7 +38,7 @@
     ../../modules/dev/console.nix
     ../../modules/dev/containerization-docker-linux.nix
     #../../modules/dev/containerization-podman-linux.nix
-    #../../modules/dev/db.nix
+    ../../modules/dev/db.nix
     ../../modules/dev/dotnet.nix
     ../../modules/dev/flutter-linux.nix
     #../../modules/dev/gamedev.nix

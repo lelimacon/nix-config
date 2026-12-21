@@ -8,6 +8,7 @@ let
   baml-shell = import ./baml.nix { inherit pkgs; };
   beam-shell = import ./beam.nix { inherit pkgs; };
   brainfuck-shell = import ./brainfuck.nix { inherit pkgs; };
+  carbon-shell = import ./carbon { inherit pkgs; };
   dotnet-shell = import ./dotnet.nix { inherit pkgs; };
   go-shell = import ./go.nix { inherit pkgs; };
   haskell-shell = import ./haskell.nix { inherit pkgs; };
@@ -20,6 +21,7 @@ in
   baml = baml-shell;
   beam = beam-shell;
   brainfuck = brainfuck-shell;
+  carbon = carbon-shell;
   dotnet = dotnet-shell;
   go = go-shell;
   haskell = haskell-shell;

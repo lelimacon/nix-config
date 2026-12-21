@@ -24,6 +24,6 @@ print $"(ansi light_gray_bold)nu ((version).version)(ansi reset)"
 alias .. = cd ..
 alias ... = cd ../..
 alias l = eza
-alias ll = eza -l --icons
+alias ll = eza -l --icons=auto
 alias tree = eza --tree
 alias gl = git log --graph '--pretty=format:%Cgreen%ad%Creset %C(auto)%h %s %C(bold black)<%aN>%C(auto)%d%Creset' '--date=format-local:%Y-%m-%d %H:%M'

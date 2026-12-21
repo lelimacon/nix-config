@@ -47,7 +47,7 @@
     "..." = "cd ../..";
 
     "l" = "eza";
-    "ll" = "eza -l --icons";
+    "ll" = "eza -l --icons=auto";
     "tree" = "eza --tree";
 
     # Git log formatting: https://gist.github.com/niun/ca61a37791ff1fdc9b33

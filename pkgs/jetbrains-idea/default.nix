@@ -12,7 +12,7 @@ import ./lib.nix
 {
   inherit config pkgs wrappers;
 
-  package = pkgs-unstable.jetbrains.idea;
+  package = pkgs-unstable.idea;
 
   env =
   {

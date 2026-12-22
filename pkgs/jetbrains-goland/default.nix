@@ -9,7 +9,7 @@ import ./lib.nix
 {
   inherit config pkgs wrappers;
 
-  package = pkgs-unstable.jetbrains.goland;
+  package = pkgs-unstable.goland;
 
   env =
   {

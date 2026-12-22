@@ -13,7 +13,7 @@ import ./lib.nix
 {
   inherit config pkgs wrappers;
 
-  package = pkgs-unstable.jetbrains.webstorm;
+  package = pkgs-unstable.webstorm;
 
   env =
   {

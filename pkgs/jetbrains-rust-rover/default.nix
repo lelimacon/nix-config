@@ -22,7 +22,7 @@ import ./lib.nix
 {
   inherit config pkgs wrappers;
 
-  package = pkgs-unstable.jetbrains.rust-rover;
+  package = pkgs-unstable.rust-rover;
 
   runtimePkgs = with pkgs;
   [

@@ -36,12 +36,8 @@
 
     # TUI editors.
     helix
-    #pkgs-unstable.fresh-editor
     #fresh-editor
-    (pkgs-unstable.fresh-editor.overrideAttrs (old: {
-      nativeBuildInputs = (old.nativeBuildInputs or []) ++ [ pkg-config ];
-      buildInputs = (old.buildInputs or []) ++ [ oniguruma ];
-    }))
+    pkgs-unstable.fresh-editor
 
     # GUI editors.
     pkgs-wrappers.vscodium

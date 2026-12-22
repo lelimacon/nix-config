@@ -15,6 +15,7 @@ let
   janet-shell = import ./janet.nix { inherit pkgs; };
   odin-shell = import ./odin.nix { inherit pkgs pkgs-unstable; };
   verse-shell = import ./verse { inherit pkgs; };
+  roc-shell = import ./roc.nix { inherit pkgs pkgs-unstable; };
   web-shell = import ./web.nix { inherit pkgs; };
 in
 {
@@ -28,6 +29,7 @@ in
   janet = janet-shell;
   odin = odin-shell;
   verse = verse-shell;
+  roc = roc-shell;
   web = web-shell;
 
   # Combined shells.

@@ -37,6 +37,7 @@ wrappers.wrappers.starship.wrap
     };
     git_branch =
     {
+      disabled = true;
       only_attached = true;
       format = "[$symbol](yellow)[$branch]($style)";
       symbol = " ";
@@ -44,24 +45,27 @@ wrappers.wrappers.starship.wrap
     };
     git_commit =
     {
+      disabled = true;
       only_detached = true;
       format = "[:](yellow)[$hash]($style)";
       style = "bright-yellow bold";
     };
     git_state =
     {
+      disabled = true;
       format = "\\([$state($progress_current/$progress_total)]($style)\\)";
       style = "bright-orange bold";
     };
     git_status =
     {
+      disabled = true;
       format = "[:](yellow)[$all_status$ahead_behind]($style) ";
       style = "bright-yellow bold";
     };
     directory =
     {
       read_only = " ";
-      truncation_length = 0;
+      truncation_length = 2;
     };
     cmd_duration =
     {

@@ -18,7 +18,6 @@
     ../../modules/system-defaults.nix
     ../../modules/users-darwin.nix
 
-    #../../modules/desktop/gnome.nix
     ../../modules/desktop/mac.nix
 
     ../../modules/dev/ai.nix
@@ -58,7 +57,7 @@
 
     ../../modules/social/chrome-darwin.nix
     ../../modules/social/firefox.nix
-    ../../modules/social/ladybird.nix
+    #../../modules/social/ladybird.nix
     #../../modules/social/play.nix
     ../../modules/social/slack.nix
     #../../modules/social/teams.nix

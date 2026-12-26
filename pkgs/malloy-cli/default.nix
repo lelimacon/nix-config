@@ -35,8 +35,8 @@ pkgs.stdenv.mkDerivation
   };
 
   nativeBuildInputs = [ pkgs.makeWrapper ]
-    ++ pkgs.lib.optional pkgs.stdenv.isLinux pkgs.autoPatchelfHook;
-  buildInputs = pkgs.lib.optional pkgs.stdenv.isLinux pkgs.stdenv.cc.cc.lib;
+    ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.autoPatchelfHook;
+  buildInputs = pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.stdenv.cc.cc.lib;
 
   installPhase =
   ''

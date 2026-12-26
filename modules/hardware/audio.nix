@@ -18,7 +18,6 @@
   services.pipewire =
   {
     enable = true;
-    jack.enable = true;
 
     # ALSA and PulseAudio.
     alsa.enable = true;

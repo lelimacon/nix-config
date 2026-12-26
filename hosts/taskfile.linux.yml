@@ -55,4 +55,4 @@ tasks:
     silent: true
     platforms: [linux]
     cmds:
-      - sudo nixos-rebuild boot --flake "{{.FLAKE_PATH}}#{{.HOST_NAME}}"
+      - sudo env NIX_REMOTE=daemon nixos-rebuild boot --flake "{{.FLAKE_PATH}}#{{.HOST_NAME}}"

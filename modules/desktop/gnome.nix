@@ -167,7 +167,6 @@ in
     gnome-contacts
     gnome-maps
     gnome-music
-    gnome-photos
     gnome-weather
     totem # video player.
     yelp gnome-initial-setup gnome-tour # assistance apps.

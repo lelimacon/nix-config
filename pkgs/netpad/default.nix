@@ -25,7 +25,7 @@ let
     buildDotnetGlobalTool = buildDotnetGlobalTool.override { dotnet-sdk = dotnetCorePackages.sdk_10_0-bin; };
   };
 in
-if stdenv.isDarwin then
+if stdenv.hostPlatform.isDarwin then
   callPackage ./darwin.nix { dotnet-ef = dotnet-ef-bin; }
 else
   callPackage ./linux.nix { dotnet-ef = dotnet-ef-bin; }

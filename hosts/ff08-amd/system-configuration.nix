@@ -26,12 +26,11 @@
     ../../modules/users-linux.nix
 
     ../../modules/desktop/gnome.nix
-    #../../modules/desktop/mac.nix
 
     ../../modules/dev/ai.nix
     ../../modules/dev/ai-local.nix
     ../../modules/dev/ai-imgen.nix
-    ../../modules/dev/android.nix
+    #../../modules/dev/android.nix
     #../../modules/dev/aws.nix
     #../../modules/dev/beam.nix
     ../../modules/dev/benchmarking.nix
@@ -66,7 +65,7 @@
 
     ../../modules/social/chrome-linux.nix
     ../../modules/social/firefox.nix
-    ../../modules/social/ladybird.nix
+    #../../modules/social/ladybird.nix
     ../../modules/social/play.nix
     ../../modules/social/slack.nix
     ../../modules/social/teams.nix

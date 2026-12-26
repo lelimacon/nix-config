@@ -34,7 +34,7 @@ rec {
 
   # Calls wrapMacOsApp on Darwin, otherwise returns the wrapped package unchanged.
   wrapIfMacOsApp = appName: binName: wrapped:
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then wrapMacOsApp appName binName wrapped
     else wrapped;
 }

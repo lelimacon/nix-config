@@ -9,7 +9,7 @@ let
   # https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md
   # Only the windowing/audio backends are Linux-specific; macOS uses its own.
   bevyLinuxBuildInputs = with pkgs;
-  lib.optionals stdenv.isLinux
+  lib.optionals stdenv.hostPlatform.isLinux
   [
     libudev-zero
     alsa-lib

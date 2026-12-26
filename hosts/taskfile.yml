@@ -38,9 +38,9 @@ tasks:
       - nix flake lock --update-input common
 
   gc:
-    desc: "Garbage collect unused objects and 6+ generations."
+    desc: "Garbage collect unused objects and +2 generations."
     cmds:
-      - sudo nix-env --delete-generations +6 --profile /nix/var/nix/profiles/system
+      - sudo nix-env --delete-generations +2 --profile /nix/var/nix/profiles/system
       - nix-store --gc
 
   repair:

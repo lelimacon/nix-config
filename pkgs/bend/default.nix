@@ -28,7 +28,7 @@ pkgs.stdenv.mkDerivation
 
   # On Linux, patches the bundled Bun executable to find the store's glibc.
   nativeBuildInputs = [ pkgs.makeWrapper ]
-    ++ pkgs.lib.optional pkgs.stdenv.isLinux pkgs.autoPatchelfHook;
+    ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.autoPatchelfHook;
   dontBuild = true;
   dontStrip = true;
 
@@ -39,7 +39,7 @@ pkgs.stdenv.mkDerivation
     mkdir -p $out/libexec/bend $out/bin
     cp -r . $out/libexec/bend
     makeWrapper $out/libexec/bend/bin/bend $out/bin/bend \
-      ${if pkgs.stdenv.isLinux
+      ${if pkgs.stdenv.hostPlatform.isLinux
         then ''--prefix PATH : "${pkgs.lib.makeBinPath [ pkgs.clang ]}"''
         else "--set-default CC /usr/bin/clang"}
   '';

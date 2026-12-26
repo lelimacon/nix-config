@@ -43,7 +43,7 @@ let
     # no top-level bin/firefox for wrapPackage's default (bin/<name>) guess
     # to find, which is what made it point at a nonexistent path.
     exePath = lib.mkIf
-        pkgs.stdenv.isDarwin
+        pkgs.stdenv.hostPlatform.isDarwin
         "Applications/Firefox.app/Contents/MacOS/firefox";
 
     # Point Firefox at a fixed profile dir regardless of profiles.ini.

@@ -1,0 +1,17 @@
+version: '3'
+
+vars:
+  BLOOD: nix run ../..#blood
+
+tasks:
+
+  fetch:
+    desc: "Fetch packages."
+    cmds:
+      - "{{.BLOOD}} -- pkg fetch"
+
+  run:
+    deps: [fetch]
+    desc: "Run `view` (X11/XWayland so GNOME draws a window frame)."
+    cmds:
+      - "env -u WAYLAND_DISPLAY {{.BLOOD}} -- run"

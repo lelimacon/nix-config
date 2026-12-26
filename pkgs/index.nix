@@ -33,6 +33,7 @@ in
   malloy-cli = import ./malloy-cli { inherit pkgs; };
   temper = import ./temper { inherit pkgs; };
   bend = import ./bend { inherit pkgs; };
+  blood = import ./blood { inherit pkgs; };
 }
 # Only where a release is available.
 // pkgs.lib.optionalAttrs (pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform goose-lang) { inherit goose-lang; }

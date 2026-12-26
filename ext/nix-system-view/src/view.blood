@@ -1,0 +1,226 @@
+namespace view
+
+const ROW_H: f32 = 24.0
+const LIST_CHROME_H: f32 = 150.0
+
+@derive(Copy, Eq)
+enum Msg {
+    Scroll(f32, f32)
+    ToggleDirect
+    ToggleCurrent
+}
+
+struct GenTotal { gen: u64, bytes: u64 }
+
+struct State {
+    packages: Vec<Package>
+    shown: Vec<u64> = []
+    totals: Vec<GenTotal> = []
+    scroll: f32 = 0.0
+    only_direct: bool = false
+    only_current: bool = false
+    current_gen: u64 = 0
+    oldest_gen: u64 = 0
+}
+
+fn gen_color(gen: u64, current: u64, oldest: u64) -> ui.Color {
+    let red = ui.Color.from_rgb(0xef4444u32, 1.0)
+    let gray = ui.Color.from_rgb(0x8e8e93u32, 1.0)
+    if gen == current { return red }
+    if current == 0u64 || oldest >= current { return gray }
+    let age = if gen < current { current - gen } else { 0u64 }
+    let span = current - oldest
+    let t = age.to_f32() / span.to_f32()
+    ui.Color.mix_srgb(red, gray, if t > 1.0 { 1.0 } else { t })
+}
+
+fn new_state(move packages: Vec<Package>) -> State {
+    let shown: Vec<u64> = []
+    let totals: Vec<GenTotal> = []
+    let current_gen = 0u64
+    for i in 0..packages.len() {
+        shown.push(i)
+        let gen = packages[i].gen
+        let bytes = packages[i].bytes
+        if packages[i].current { current_gen = gen }
+        let found = false
+        for j in 0..totals.len() {
+            if totals[j].gen == gen {
+                totals[j].bytes += bytes
+                found = true
+                break
+            }
+        }
+        if !found { totals.push(GenTotal { gen, bytes }) }
+    }
+    totals.sort_by(|a: GenTotal, b: GenTotal| -> Ordering { std.Ord.cmp(a.gen, b.gen) })
+    let oldest_gen = if totals.len() > 0u64 { totals[0u64].gen } else { 0u64 }
+    State { packages, shown, totals, current_gen, oldest_gen }
+}
+
+fn apply_filters(mut s: State) {
+    s.shown.clear()
+    for i in 0..s.packages.len() {
+        if s.only_direct && !s.packages[i].direct { continue }
+        if s.only_current && !s.packages[i].current { continue }
+        s.shown.push(i)
+    }
+    s.scroll = 0.0
+}
+
+fn draw(s: State, mut v: ui.View<Msg>) {
+    let t = ui.Theme.dark()
+    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(20.0) })
+    let title = v.style(ui.Style { font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD) })
+    let muted = v.style(ui.Style { color: .Some(t.muted) })
+    let head = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_SEMIBOLD), color: .Some(t.muted) })
+    let head_right = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_SEMIBOLD), color: .Some(t.muted), text_align: .Some(.Right) })
+    let item_direct = v.style(ui.Style { font: ui.Font.sized(12.5, ui.FACE_REGULAR), color: .Some(ui.Color.from_rgb(0xffffffu32, 1.0)) })
+    let item_indirect = v.style(ui.Style { font: ui.Font.sized(12.5, ui.FACE_REGULAR), color: .Some(t.muted) })
+    let version_st = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_MONO), color: .Some(t.muted) })
+    let size_st = v.style(ui.Style { font: ui.Font.sized(12.5, ui.FACE_MONO), color: .Some(t.muted), text_align: .Some(.Right) })
+    let badge_cur = v.style(ui.Style { font: ui.Font.sized(11.5, ui.FACE_MONO), color: .Some(ui.Color.from_rgb(0xef4444u32, 1.0)) })
+    let badge_old = v.style(ui.Style { font: ui.Font.sized(11.5, ui.FACE_MONO), color: .Some(t.muted) })
+    let card = v.style(ui.Style {
+        bg: .Some(t.surface), radius: 8.0, border_w: 1.0, border: .Some(t.border), clip_children: true
+    })
+    let thead = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.xy(10.0, 0.0) })
+    let row_st = v.style(ui.Style { pad: ui.Insets.xy(10.0, 0.0) })
+    let track_st = v.style(ui.Style { bg: .Some(t.bg), radius: 4.0 })
+    let thumb_st = v.style(ui.Style { bg: .Some(t.accent), radius: 3.0 })
+    let bar_st = v.style(ui.Style { bg: .Some(t.border), radius: 5.0, clip_children: true })
+
+    let vp = v.vp()
+    let inner_w = if vp.w > 40.0 { vp.w - 40.0 } else { 0.0 }
+    let total_bytes = 0u64
+    for gt in s.totals { total_bytes += gt.bytes }
+    let view_h = if vp.h > LIST_CHROME_H { vp.h - LIST_CHROME_H } else { 0.0 }
+    let total_h = s.shown.len().to_f32() * ROW_H
+    let max_scroll = if total_h > view_h { total_h - view_h } else { 0.0 }
+    let scroll = if s.scroll < 0.0 { 0.0 } else if s.scroll > max_scroll { max_scroll } else { s.scroll }
+    let first = (scroll / ROW_H).to_u64()
+    let within = scroll - first.to_f32() * ROW_H
+    let end = std.num.min<u64>(s.shown.len(), first + (view_h / ROW_H).to_u64() + 2u64)
+    let at = ui.ListAt { first, end, anchor: first, top: -within, sticky: .None, count: s.shown.len() }
+    let thumb_h = if total_h > 0.0 && view_h > 0.0 {
+        let raw = view_h * view_h / total_h
+        let min_h = std.num.min<f32>(24.0, view_h)
+        if raw < min_h { min_h } else { raw }
+    } else { 0.0 }
+    let thumb_y = if max_scroll > 0.0 { (view_h - thumb_h) * scroll / max_scroll } else { 0.0 }
+    let direct_state: ui.kit.CheckState = if s.only_direct { .Checked } else { .Unchecked }
+    let current_state: ui.kit.CheckState = if s.only_current { .Checked } else { .Unchecked }
+
+    v.col("root", ui.Box { h: .Fill, gap: 12.0, style: root }) { mut v =>
+        v.col("chart", ui.Box { h: .Fixed(28.0), gap: 4.0 }) { mut v =>
+            v.row("chart_head", ui.Box { h: .Fixed(14.0), align: .Center }) { mut v =>
+                v.text("caption", "Store size by latest generation", muted)
+                v.space()
+                v.row("legend", ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 14.0 }) { mut v =>
+                    for gt in s.totals {
+                        v.row("leg${gt.gen}", ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 4.0 }) { mut v =>
+                            let c = gen_color(gt.gen, s.current_gen, s.oldest_gen)
+                            let sw_st = v.style(ui.Style { bg: .Some(c), radius: 2.0 })
+                            v.rect("sw", ui.Box { w: .Fixed(8.0), h: .Fixed(8.0), style: sw_st })
+                            v.text("t", "(${gt.gen}) ${fmt_size(gt.bytes)}", muted)
+                        }
+                    }
+                }
+            }
+            v.row("bar", ui.Box { h: .Fixed(10.0), w: .Fill, style: bar_st }) { mut v =>
+                for gt in s.totals {
+                    if gt.bytes > 0u64 && total_bytes > 0u64 {
+                        let w = inner_w * gt.bytes.to_f32() / total_bytes.to_f32()
+                        let c = gen_color(gt.gen, s.current_gen, s.oldest_gen)
+                        let seg_st = v.style(ui.Style { bg: .Some(c) })
+                        v.rect("seg${gt.gen}", ui.Box { w: .Fixed(w), h: .Fill, style: seg_st })
+                    }
+                }
+            }
+        }
+        v.row("head", ui.Box { h: .Fixed(28.0), align: .Center, gap: 12.0 }) { mut v =>
+            v.text("title", "System packages", title)
+            v.space()
+            ui.kit.checkbox(mut v, "only_direct", "Direct only", direct_state, .ToggleDirect, .Dark)
+            ui.kit.checkbox(mut v, "only_current", "Current gen only", current_state, .ToggleCurrent, .Dark)
+            v.text("count", "${s.shown.len()} of ${s.packages.len()} packages", muted)
+        }
+        v.col("table", ui.Box { h: .Fill, style: card }) { mut v =>
+            v.row("thead", ui.Box { h: .Fixed(28.0), align: .Center, gap: 12.0, style: thead }) { mut v =>
+                v.text_box("hgen", "Gen", .Fixed(44.0), .Hug, head)
+                v.text_box("hname", "Package", .Fill, .Hug, head)
+                v.text_box("hver", "Version", .Fixed(120.0), .Hug, head)
+                v.text_box("hsize", "Size", .Fixed(96.0), .Hug, head_right)
+            }
+            v.row("body", ui.Box { h: .Fill, gap: 6.0 }) { mut v =>
+                v.list("rows", ui.Box { h: .Fill, w: .Fill }, at) { mut v =>
+                    for r in at.first..at.end {
+                        let ix = s.shown[r]
+                        let p = s.packages[ix]
+                        v.row_ix(r, ui.Box { h: .Fixed(ROW_H), align: .Center, gap: 12.0, style: row_st }) { mut v =>
+                            v.text_box("gen", "(${p.gen})", .Fixed(44.0), .Hug, if p.current { badge_cur } else { badge_old })
+                            v.text_box("name", p.name, .Fill, .Hug, if p.direct { item_direct } else { item_indirect })
+                            v.text_box("version", p.version, .Fixed(120.0), .Hug, version_st)
+                            v.text_box("size", p.size, .Fixed(96.0), .Hug, size_st)
+                        }
+                    }
+                }
+                v.col("track", ui.Box { w: .Fixed(8.0), h: .Fill, style: track_st }) { mut v =>
+                    if thumb_h > 0.0 {
+                        let pad_st = v.style(ui.Style {
+                            pad: ui.Insets { left: 1.0, right: 1.0, top: thumb_y, bottom: 0.0 }
+                        })
+                        v.col("thumb_pad", ui.Box { w: .Fill, h: .Fill, style: pad_st }) { mut v =>
+                            v.rect("thumb", ui.Box { w: .Fill, h: .Fixed(thumb_h), style: thumb_st })
+                        }
+                    }
+                }
+            }
+            v.on_input(|move e: ui.InputEvent| -> ui.Reply<Msg> {
+                match e.kind {
+                    .Wheel { dy, .. } => if dy != 0.0 { .Send(Msg.Scroll(dy, e.rect.h)) } else { .Pass }
+                    _ => .Pass
+                }
+            })
+        }
+    }
+}
+
+fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .Scroll(dy, view_h) => {
+            s.scroll = s.scroll + dy
+            let total = s.shown.len().to_f32() * ROW_H
+            let max = if total > view_h { total - view_h } else { 0.0 }
+            if s.scroll < 0.0 { s.scroll = 0.0 } else if s.scroll > max { s.scroll = max }
+        }
+        .ToggleDirect => {
+            s.only_direct = !s.only_direct
+            apply_filters(mut s)
+        }
+        .ToggleCurrent => {
+            s.only_current = !s.only_current
+            apply_filters(mut s)
+        }
+    }
+    move cmds
+}
+
+test "wheel scrolls table and header stays fixed" {
+    provide { ui.WindowHost } {
+        let packages: Vec<Package> = []
+        for i in 0..100u64 {
+            packages.push(Package { path: "", name: "pkg${i}", version: "1.0", bytes: i, size: "1.0 MiB" })
+        }
+        let app = new_state(move packages)
+        let sh = ui.Window.headless(.Dark)
+        let w = ui.Scene.open<Msg>(400u64, 900.0, 700.0)
+        w.prefer(.Instant)
+        let _ = w.step_with(app, mut sh, ui.OutlineText {}, draw)
+        w.input_with(mut app, .Wheel { x: 200.0, y: 300.0, dy: 120.0 }, draw, on)
+        assert app.scroll > 0.0
+        assert w.slab.v.decl.find(ui.key("root").child("table").child("thead").child("hname")) is .Some(_)
+        assert w.slab.v.decl.find(ui.key("root").child("table").child("thead").child("hver")) is .Some(_)
+        assert w.slab.v.decl.find(ui.key("root").child("chart").child("bar")) is .Some(_)
+    }
+}

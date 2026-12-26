@@ -1,0 +1,173 @@
+namespace view
+
+struct Package {
+    path: str
+    name: str
+    version: str
+    bytes: u64
+    size: str
+    gen: u64 = 0
+    current: bool = false
+    direct: bool = false
+}
+
+struct GenPath { gen: u64, path: str }
+
+fn fmt_size(bytes: u64) -> str {
+    if bytes >= 1073741824u64 {
+        let t = (bytes * 10u64 + 536870912u64) / 1073741824u64
+        "${t / 10u64}.${t % 10u64} GiB"
+    } else if bytes >= 1048576u64 {
+        let t = (bytes * 10u64 + 524288u64) / 1048576u64
+        "${t / 10u64}.${t % 10u64} MiB"
+    } else if bytes >= 1024u64 {
+        let t = (bytes * 10u64 + 512u64) / 1024u64
+        "${t / 10u64}.${t % 10u64} KiB"
+    } else {
+        "${bytes} B"
+    }
+}
+
+fn split_name(full: str) -> (str, str) {
+    let n = full.len()
+    for i in 0..n {
+        if i > 0u64 && full.byte(i) == '-' && i + 1u64 < n {
+            let c = full.byte(i + 1u64)
+            if c >= '0' && c <= '9' {
+                return (full[0..i].clone(), full[i + 1u64..n].clone())
+            }
+        }
+    }
+    (full.clone(), "")
+}
+
+fn run_cmd(program: str, args: Vec<str>) -> Option<str> needs { std.sys.Process } {
+    let out = try {
+        let cmd = std.sys.command(program)
+        for arg in args { std.sys.arg(mut cmd, arg.clone()) }
+        std.sys.Process.run(cmd)?
+    } catch {
+        _ => return .None
+    }
+    .Some(out.stdout)
+}
+
+fn generation_numbers() -> Vec<u64> needs { std.sys.Fs } {
+    let gens: Vec<u64> = []
+    let entries = try { std.sys.Fs.list("/nix/var/nix/profiles")? } catch { _ => return gens }
+    for entry in entries {
+        let name = entry.name
+        if name.starts_with("system-") && name.ends_with("-link") && name.len() > 13u64 {
+            let number = name[7u64..name.len() - 5u64]
+            let gen = std.num.parse_u64(number) ?? 0u64
+            if gen > 0u64 { gens.push(gen) }
+        }
+    }
+    gens.sort()
+    gens
+}
+
+fn current_generation() -> u64 needs { std.sys.Fs } {
+    let target = try { std.sys.Fs.read_link("/nix/var/nix/profiles/system")? } catch { _ => return 0u64 }
+    let start = try { target.find("system-")? } catch { _ => return 0u64 }
+    let i = start + 7u64
+    let n = target.len()
+    let end = i
+    for j in i..n {
+        let c = target.byte(j)
+        if c >= '0' && c <= '9' { end = j + 1u64 } else { break }
+    }
+    if end > i { std.num.parse_u64(target[i..end]) ?? 0u64 } else { 0u64 }
+}
+
+fn load_packages() -> Vec<Package> needs { std.sys.Fs, std.sys.Process } {
+    let packages: Vec<Package> = Vec.new<Package>()
+    let index: Map<str, u64> = Map.new<str, u64>()
+    let gens = generation_numbers()
+    if gens.len() == 0u64 { return packages }
+    let current = current_generation()
+    let syspaths: Vec<GenPath> = []
+    for gen in gens {
+        let link = "/nix/var/nix/profiles/system-${gen}-link"
+        let Some(stdout) = run_cmd(
+            "/run/current-system/sw/bin/nix",
+            ["path-info", "--recursive", "--size", link],
+        ) else { continue }
+        for line in stdout.lines() {
+            let text = line.trim()
+            if text.is_empty() { continue }
+            let cols = text.split("\t")
+            if cols.len() < 2 { continue }
+            let path = cols[0].trim()
+            let raw_size = cols[1].trim()
+            if path.is_empty() || raw_size.is_empty() { continue }
+            if path.ends_with("-system-path") {
+                syspaths.push(GenPath { gen, path: path.clone() })
+            }
+            let existing = index.lookup(path)
+            if existing is Option.Some { value: ix } {
+                packages[ix].gen = gen
+                packages[ix].current = gen == current
+                continue
+            }
+            let parts = path.split("/")
+            if parts.len() == 0 { continue }
+            let base = parts[parts.len() - 1u64].clone()
+            let dash = base.find("-") ?? base.len()
+            let full = if dash + 1u64 < base.len() { base[dash + 1u64..base.len()].clone() } else { base.clone() }
+            if full.is_empty() { continue }
+            let (name, version) = split_name(full)
+            let bytes = std.num.parse_u64(raw_size) ?? 0u64
+            let ix = packages.len()
+            index.insert(path.clone(), ix)
+            packages.push(Package {
+                path, name, version, bytes, size: fmt_size(bytes),
+                gen, current: gen == current, direct: false,
+            })
+        }
+    }
+    for entry in syspaths {
+        let Some(stdout) = run_cmd(
+            "/run/current-system/sw/bin/nix-store",
+            ["-q", "--references", entry.path],
+        ) else { continue }
+        for line in stdout.lines() {
+            let ref = line.trim()
+            if ref.is_empty() { continue }
+            let found = index.lookup(ref)
+            if found is Option.Some { value: ix } {
+                if packages[ix].gen == entry.gen { packages[ix].direct = true }
+            }
+        }
+    }
+    packages.sort_by(|a: Package, b: Package| -> Ordering {
+        let cmp = std.Ord.cmp(b.bytes, a.bytes)
+        if cmp is Ordering.Equal { std.Ord.cmp(a.name, b.name) } else { cmp }
+    })
+    packages
+}
+
+test "split_name separates title and version" {
+    let (name, version) = split_name("python3-3.14.10")
+    assert name == "python3" && version == "3.14.10"
+    let (name2, version2) = split_name("source")
+    assert name2 == "source" && version2 == ""
+}
+
+test "packages load and sort by size descending" {
+    provide { std.sys.SystemFs, std.sys.SystemProcess } {
+        let packages = load_packages()
+        assert packages.len() > 0u64
+        assert packages[0].name.len() > 0u64
+        assert packages[0].size.len() > 0u64
+        if packages.len() > 1u64 { assert packages[0].bytes >= packages[1u64].bytes }
+        let current = 0u64
+        let old = 0u64
+        let direct = 0u64
+        for p in packages {
+            if p.current { current += 1u64 } else if p.gen > 0u64 { old += 1u64 }
+            if p.direct { direct += 1u64 }
+        }
+        assert current > 0u64 && old > 0u64 && direct > 0u64
+    }
+}

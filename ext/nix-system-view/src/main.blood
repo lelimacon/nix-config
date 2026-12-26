@@ -1,0 +1,10 @@
+namespace view
+
+pub fn main() -> u8 {
+    provide { std.sys.SystemFs, std.sys.SystemProcess } {
+        let packages = load_packages()
+        provide { ui.WindowHost } {
+            ui.run("Nix System View", 900.0, 700.0, new_state(move packages), draw, on)
+        }
+    }
+}

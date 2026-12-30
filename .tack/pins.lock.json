@@ -1,0 +1,134 @@
+{
+  "$declared": {
+    "agents-nix": "github:sudosubin/agents.nix",
+    "astal": "github:aylur/astal",
+    "hjem": "github:feel-co/hjem",
+    "nix-darwin": "github:nix-darwin/nix-darwin/nix-darwin-26.11",
+    "nix-firefox-addons": "github:osipog/nix-firefox-addons",
+    "nix-index-database": "github:nix-community/nix-index-database",
+    "nixpkgs": "github:nixos/nixpkgs/nixos-26.11",
+    "nixpkgs-25-11": "github:nixos/nixpkgs/nixos-25.11",
+    "nixpkgs-darwin": "github:nixos/nixpkgs/nixpkgs-26.11",
+    "nixpkgs-unstable": "github:nixos/nixpkgs/nixos-unstable",
+    "nixpkgs-unstable-darwin": "github:nixos/nixpkgs/nixpkgs-unstable",
+    "tack": "github:manic-systems/tack",
+    "wrappers": "github:BirdeeHub/nix-wrapper-modules"
+  },
+  "agents-nix": {
+    "type": "github",
+    "owner": "sudosubin",
+    "repo": "agents.nix",
+    "rev": "56de68d048669303600ecdfaa40b6988377d058e",
+    "narHash": "sha256-9LDRwFff79fiu2370X8fkED61lC8n7/jDx3cRyFwlO8=",
+    "lastModified": 1794830813,
+    "public": true
+  },
+  "astal": {
+    "type": "github",
+    "owner": "aylur",
+    "repo": "astal",
+    "rev": "c1d07137bddac97ddbbfd05a3f7aadd61436c5bc",
+    "narHash": "sha256-sVg2rxgmNquAQ51JHCvGYp9GFOvcuarLWmabT4cF6Gw=",
+    "lastModified": 1795868853,
+    "public": true
+  },
+  "hjem": {
+    "type": "github",
+    "owner": "feel-co",
+    "repo": "hjem",
+    "rev": "2f56c85f80a52c23fb3e956119ca80975a2b9ceb",
+    "narHash": "sha256-k/nDw1zTlCmhA2K3odt/gy4uDiS002x8Nc14lQxvpY8=",
+    "lastModified": 1794842388,
+    "public": true
+  },
+  "nix-darwin": {
+    "type": "github",
+    "owner": "nix-darwin",
+    "repo": "nix-darwin",
+    "rev": "3b80bdb26e9ddd3fdf7490a9f5c6df329ab326b0",
+    "narHash": "sha256-xLYTpGx/iC9bLz49FZn+mcreiFevgASLvqthXMpLkuE=",
+    "lastModified": 1797825989,
+    "public": true
+  },
+  "nix-firefox-addons": {
+    "type": "github",
+    "owner": "osipog",
+    "repo": "nix-firefox-addons",
+    "rev": "20e4050534da4878881346457d1d87bfe883e5fb",
+    "narHash": "sha256-jUG8fU+nusienCsoUbjVp9ZlkbbjvKQjtMttruwlMiA=",
+    "lastModified": 1786595422,
+    "public": true
+  },
+  "nix-index-database": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "nix-index-database",
+    "rev": "dc814325a5da6712f1eaa5f99cfa5f9ce4aa3cb5",
+    "narHash": "sha256-Qe8pt4CGwko+PM9q69RPUXo2SzxUH7IRA0hUMj6rzn4=",
+    "lastModified": 1796022594,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
+    "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
+    "lastModified": 1797992934,
+    "public": true
+  },
+  "nixpkgs-25-11": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "8fd9daa3db09ced9700431c5b7ad0e8ba199b575",
+    "narHash": "sha256-Ti+ZBvW6yrWWAg2szExVTwCd4qOJ3KlVr1tFHfyfi8Q=",
+    "lastModified": 1778430510,
+    "public": true
+  },
+  "nixpkgs-darwin": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "5cad52ae6d6826c2a749ba4285e2fbfa8dd8fc01",
+    "narHash": "sha256-gev9yR49E8LjJfQ/eRQm0cKII+OPS5Mj+R6NbYaPH1I=",
+    "lastModified": 1797914135,
+    "public": true
+  },
+  "nixpkgs-unstable": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+    "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+    "lastModified": 1798133650,
+    "public": true
+  },
+  "nixpkgs-unstable-darwin": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+    "lastModified": 1797493581,
+    "public": true
+  },
+  "tack": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "tack",
+    "rev": "1e4e4decf0a7ce63eaa5987d8d742f1f25155f05",
+    "narHash": "sha256-+gQDWkl4fR7eLwWRKIixNNaC0oUysghLT9Qp5DIqyHk=",
+    "lastModified": 1798094908,
+    "public": true
+  },
+  "wrappers": {
+    "type": "github",
+    "owner": "BirdeeHub",
+    "repo": "nix-wrapper-modules",
+    "rev": "6e7f66fa2cdf4d63162580b438f7fcf87c28a46f",
+    "narHash": "sha256-vAmbArdCyjqpVW+37aCy/PMBOLIqukUXLQuEKLwUhA4=",
+    "lastModified": 1782135443,
+    "public": true
+  }
+}

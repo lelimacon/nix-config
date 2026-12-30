@@ -1,5 +1,6 @@
 # Index of all dev shells.
 {
+  inputs,
   pkgs,
   pkgs-unstable,
   ...
@@ -11,11 +12,13 @@ let
   carbon-shell = import ./carbon { inherit pkgs; };
   dotnet-shell = import ./dotnet.nix { inherit pkgs; };
   go-shell = import ./go.nix { inherit pkgs; };
+  gtk-shell = import ./gtk.nix { inherit inputs pkgs; };
   haskell-shell = import ./haskell.nix { inherit pkgs; };
   janet-shell = import ./janet.nix { inherit pkgs; };
   odin-shell = import ./odin.nix { inherit pkgs pkgs-unstable; };
   verse-shell = import ./verse { inherit pkgs; };
   roc-shell = import ./roc.nix { inherit pkgs pkgs-unstable; };
+  rust-shell = import ./rust.nix { inherit pkgs; };
   web-shell = import ./web.nix { inherit pkgs; };
 in
 {
@@ -30,6 +33,7 @@ in
   odin = odin-shell;
   verse = verse-shell;
   roc = roc-shell;
+  rust = rust-shell;
   web = web-shell;
 
   # Combined shells.
@@ -39,4 +43,9 @@ in
     #description = "Beam + Web";
     inputsFrom = [ beam-shell web-shell ];
   };
+}
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux
+{
+  # Astal and GNOME Builder are Linux only.
+  gtk = gtk-shell;
 }

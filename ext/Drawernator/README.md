@@ -20,8 +20,8 @@ This example shows you how to get a Vala+Blueprint+Sass project going.
 ## How to use
 
 > [!NOTE]
-> If you are on Nix, there is an example flake included
-> otherwise feel free to `rm flake.nix`
+> If you are on Nix, `nix-shell` opens a dev shell (`shell.nix`)
+> and `nix-build -A package` builds the app (`default.nix`)
 
 - developing
 

@@ -1,0 +1,61 @@
+# Inputs of this repository, pinned by tack.
+# `tack update` relocks them, `tack look` shows upstream drift.
+
+[shorturls]
+gh = "github:{path}"
+
+[inputs.nixpkgs]
+url = "gh:nixos/nixpkgs/nixos-26.11"
+
+[inputs.nixpkgs-unstable]
+url = "gh:nixos/nixpkgs/nixos-unstable"
+
+# Host-specific nixpkgs, swapped in for the ones above (see default.nix).
+[inputs.hosts.nixpkgs-darwin]
+url = "gh:nixos/nixpkgs/nixpkgs-26.11"
+
+[inputs.hosts.nixpkgs-unstable-darwin]
+url = "gh:nixos/nixpkgs/nixpkgs-unstable"
+
+[inputs.hosts.nixpkgs-25-11]
+url = "gh:nixos/nixpkgs/nixos-25.11"
+
+[inputs.nix-darwin]
+url = "gh:nix-darwin/nix-darwin/nix-darwin-26.11"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nix-firefox-addons]
+url = "gh:osipog/nix-firefox-addons"
+follows = { nixpkgs = "nixpkgs" }
+
+# Prebuilt nix-index database, used by comma and nix-locate.
+[inputs.nix-index-database]
+url = "gh:nix-community/nix-index-database"
+follows = { nixpkgs = "nixpkgs" }
+
+# TODO: Add?
+#[inputs.nix-flatpak]
+#url = "gh:gmodena/nix-flatpak/main"
+
+[inputs.wrappers]
+url = "gh:BirdeeHub/nix-wrapper-modules"
+follows = { nixpkgs = "nixpkgs" }
+
+# Agent skills from skills.sh (see modules/dev/ai.nix).
+[inputs.agents-nix]
+url = "gh:sudosubin/agents.nix"
+follows = { nixpkgs = "nixpkgs" }
+
+# Files in $HOME.
+[inputs.hjem]
+url = "gh:feel-co/hjem"
+follows = { nixpkgs = "nixpkgs" }
+
+# Tack (nixpkgs lags behind).
+[inputs.tack]
+url = "gh:manic-systems/tack"
+
+# GTK toolkit (see shells/gtk.nix).
+[inputs.astal]
+url = "gh:aylur/astal"
+follows = { nixpkgs = "nixpkgs" }

@@ -4,7 +4,7 @@ version: '3'
 vars:
   HOST_NAME:
     sh: hostname
-  FLAKE_PATH: "../hosts/{{.HOST_NAME}}"
+  ROOT: ".."
 
 
 tasks:
@@ -17,42 +17,42 @@ tasks:
       - nix-shell -p git fresh-editor
       # Download repo.
       - git clone https://github.com/lelimacon/nix-config.git
-      # Apply configuration (from host flake directory).
-      - sudo env NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --flake .#ff08-amd
+      # Apply configuration (from repository root).
+      - sudo nixos-rebuild switch -f . -A nixosConfigurations.ff08-amd
 
   check:
     desc: "Validate configuration."
-    dir: "{{.FLAKE_PATH}}"
+    dir: "{{.ROOT}}"
     cmds:
-      - nix flake check --impure
+      - nix-instantiate -A "nixosConfigurations.{{.HOST_NAME}}.config.system.build.toplevel"
 
   trace:
     desc: "Show configuration changes."
-    dir: "{{.FLAKE_PATH}}"
+    dir: "{{.ROOT}}"
     cmds:
-      - sudo nixos-rebuild switch --show-trace
+      - sudo nixos-rebuild switch --show-trace -f . -A "nixosConfigurations.{{.HOST_NAME}}"
 
   update:
     desc: "Update the lock file."
-    dir: "{{.FLAKE_PATH}}"
+    dir: "{{.ROOT}}"
     cmds:
-      - nix flake update
+      - tack update
 
   switch:
     desc: "Build configuration, make it default, and switch."
     platforms: [linux]
     cmds:
-      - sudo nixos-rebuild switch --flake "{{.FLAKE_PATH}}#{{.HOST_NAME}}"
+      - sudo nixos-rebuild switch -f "{{.ROOT}}" -A "nixosConfigurations.{{.HOST_NAME}}"
 
   test:
     desc: "Build configuration, switch, but don't add it to the bootloader menu."
     platforms: [linux]
     cmds:
-      - sudo nixos-rebuild test --flake "{{.FLAKE_PATH}}#{{.HOST_NAME}}"
+      - sudo nixos-rebuild test -f "{{.ROOT}}" -A "nixosConfigurations.{{.HOST_NAME}}"
 
   boot:
     desc: "Build configuration, make it default, but switch on next boot."
     silent: true
     platforms: [linux]
     cmds:
-      - sudo env NIX_REMOTE=daemon nixos-rebuild boot --flake "{{.FLAKE_PATH}}#{{.HOST_NAME}}"
+      - sudo env NIX_REMOTE=daemon nixos-rebuild boot -f "{{.ROOT}}" -A "nixosConfigurations.{{.HOST_NAME}}"

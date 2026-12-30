@@ -5,7 +5,7 @@ tasks:
   shell:
     desc: Open development shell.
     cmds:
-      - 'nix develop'
+      - 'nix-shell'
 
   init:
     desc: Initialize.

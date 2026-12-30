@@ -1,5 +1,5 @@
-# Local packages, shared by the common flake's own `packages` output
-# (flake.nix) and by each host's system/home configuration (lib/default.nix).
+# Local packages, shared by this repository's own `packages` (default.nix)
+# and by each host's system configuration (lib/default.nix).
 {
   wrappers,
 }:

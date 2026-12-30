@@ -88,8 +88,8 @@ in
 {
   options =
   {
-    flake-src.path = path ../. "Path to this configuration's flake directory";
-    flake-src.rev = str "-" "Configuration revision (Git commit hash)";
+    src.path = path ../. "Path to this host's configuration directory";
+    src.rev = str "-" "Configuration revision (Git commit hash)";
 
     host.system = str "x86_64-linux" "System architecture (x86_64-linux, aarch64-darwin)";
     host.name = str "default-host" "Host name";

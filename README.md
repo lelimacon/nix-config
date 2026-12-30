@@ -11,6 +11,8 @@ NixOS homeless**¹** non-blocking-config**²** setup.
 
 # Folder Structure
 
+- `.tack/`: Pinned inputs (via [tack](https://github.com/manic-systems/tack)), no flakes
+- `default.nix`: Entry point (packages, dev shells, hosts)
 - `ext/`: Aditional scripts & apps
 - `hosts/`: Device-specific configuration that cherry-pick modules
 - `modules/`: System-specific configuration, organized by modules

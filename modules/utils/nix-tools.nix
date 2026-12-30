@@ -12,6 +12,9 @@ let
   comma = nix-index-database.comma-with-db;
   nix-index = nix-index-database.nix-index-with-db;
 
+  # Pins this repository's inputs (see .tack/).
+  tack = inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
   # This repository, as of the last switch.
   root = "${../..}";
 
@@ -29,15 +32,15 @@ let
         echo "  run help <package>        Print the path of the package's binary."
         exit
       fi
-      out="$(nix build --no-link --print-out-paths "path:${root}#$2" | head -n 1)"
-      program="$(nix eval --raw "path:${root}#$2" --apply 'p: p.meta.mainProgram or (builtins.parseDrvName p.name).name')"
+      out="$(nix build --no-link --print-out-paths --file "${root}" "packages.$2" | head -n 1)"
+      program="$(nix eval --raw --file "${root}" "packages.$2" --apply 'p: p.meta.mainProgram or (builtins.parseDrvName p.name).name')"
       echo "$out/bin/$program"
       exit
     fi
 
     package="$1"
     shift
-    exec nix run "path:${root}#$package" -- "$@"
+    exec nix run --file "${root}" "packages.$package" -- "$@"
   '';
 
   # Lists files in ~/.config not managed by Nix.
@@ -65,6 +68,7 @@ in
     nix-index # find nixos packages.
     pkgs.nix-inspect # not working?
     pkgs.nix-tree
+    tack # pin nix inputs.
   ];
 
   environment.shellAliases =

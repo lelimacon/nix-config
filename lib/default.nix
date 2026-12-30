@@ -1,69 +1,64 @@
 {
-  inputs,
+  tack,
   outputs,
-  nixpkgs,
-  nixpkgs-unstable,
-  ...
+  rev,
 }:
 let
   get-pkgs = import ./get-pkgs.nix;
 
-  # Rebuilt per host (rather than reusing the common flake's output)
-  # so `pkgs-wrappers` can use that host's `host-config`.
-  local-pkgs = import ./local-pkgs.nix { inherit (inputs) wrappers; };
+  base-inputs = tack { };
 
   # Evaluate config to apply the default options.
-  eval-host-config = host-config: (nixpkgs.lib.evalModules { modules = [ host-config ]; }).config;
+  eval-host-config = nixpkgs: host-config: (nixpkgs.lib.evalModules { modules = [ host-config ]; }).config;
 in
 {
-  # NixOS system configuration.
-  mkNixosSystem = {host-config, system-config-path, extra-modules ? []}:
+  # Host system configuration, from `dir` (`host-config.nix` and
+  # `system-configuration.nix`), for nix-darwin or NixOS based on `host.system`.
+  # `overrides` swaps pins for host-specific ones (e.g. `nixpkgs`), which
+  # every pin following them picks up, like a flake's `follows`.
+  mkHost = dir: overrides:
     let
+      inputs = tack { overrides = builtins.mapAttrs (_: pin: base-inputs.${pin}) overrides; };
+      inherit (inputs) nixpkgs nixpkgs-unstable;
+
+      host-config = import (dir + "/host-config.nix");
       system = host-config.host.system;
+      isDarwin = nixpkgs.lib.hasSuffix "-darwin" system;
+
       pkgs = get-pkgs nixpkgs system;
       pkgs-unstable = get-pkgs nixpkgs-unstable system;
+
+      # Rebuilt per host (rather than reusing the repository's `packages`)
+      # so `pkgs-wrappers` can use that host's `host-config`.
+      local-pkgs = import ./local-pkgs.nix { inherit (inputs) wrappers; };
       pkgs-ext = local-pkgs.pkgs-ext { inherit pkgs; };
-      host-config-eval = eval-host-config host-config;
-      pkgs-wrappers = local-pkgs.pkgs-wrappers { inherit pkgs pkgs-unstable; config = host-config-eval; };
+      pkgs-wrappers = local-pkgs.pkgs-wrappers { inherit pkgs pkgs-unstable; config = eval-host-config nixpkgs host-config; };
+
       # `nixpkgs.pkgs` marks it external, so NixOS skips building an unused copy.
       # It also makes `pkgs` available as a module argument, so it must NOT be
       # added to `specialArgs` (that triggers an evaluation warning in
-      # nixos/lib/eval-config.nix).
+      # nixos/lib/eval-config.nix). Same logic for nix-darwin.
       pkgs-module = { nixpkgs.pkgs = pkgs; };
-    in
-    nixpkgs.lib.nixosSystem
-    {
-      modules =
-      [
-        host-config
-        pkgs-module
-        inputs.hjem.nixosModules.default
-        system-config-path
-      ] ++ extra-modules;
-      specialArgs = { inherit inputs outputs pkgs-unstable pkgs-ext pkgs-wrappers; };
-    };
 
-  # Darwin system configuration.
-  mkDarwinSystem = {host-config, system-config-path, extra-modules ? []}:
-    let
-      system = host-config.host.system;
-      pkgs = get-pkgs nixpkgs system;
-      pkgs-unstable = get-pkgs nixpkgs-unstable system;
-      pkgs-ext = local-pkgs.pkgs-ext { inherit pkgs; };
-      host-config-eval = eval-host-config host-config;
-      pkgs-wrappers = local-pkgs.pkgs-wrappers { inherit pkgs pkgs-unstable; config = host-config-eval; };
-      # See the comment in mkNixosSystem, same logic for nix-darwin.
-      pkgs-module = { nixpkgs.pkgs = pkgs; };
+      src-module =
+      {
+        src.path = dir;
+        src.rev = rev;
+      };
+
+      mkSystem = if isDarwin then inputs.nix-darwin.lib.darwinSystem else nixpkgs.lib.nixosSystem;
+      hjem-module = if isDarwin then inputs.hjem.darwinModules.default else inputs.hjem.nixosModules.default;
     in
-    inputs.nix-darwin.lib.darwinSystem
+    mkSystem
     {
       modules =
       [
         host-config
         pkgs-module
-        inputs.hjem.darwinModules.default
-        system-config-path
-      ] ++ extra-modules;
+        src-module
+        hjem-module
+        (dir + "/system-configuration.nix")
+      ];
       specialArgs = { inherit inputs outputs pkgs-unstable pkgs-ext pkgs-wrappers; };
     };
 }

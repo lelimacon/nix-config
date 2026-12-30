@@ -15,8 +15,7 @@ tasks:
   show:
     desc: "Show configuration and generations."
     cmds:
-      - nix flake metadata
-      - nix flake show
+      - tack tree
       - task: host:show
 
   list:
@@ -27,7 +26,8 @@ tasks:
   check:
     desc: "Validate configuration."
     cmds:
-      - nix flake check --impure --all-systems
+      - nix-instantiate -A packages -A devShells
+      - task: host:check
 
   diff:
     desc: "Build system configuration, do not activate but show changes."
@@ -35,13 +35,11 @@ tasks:
       - task: host:diff
 
   update:
-    desc: "Update all flake inputs and reconcile host locks."
+    desc: "Update all inputs (pinned by tack)."
     cmds:
-      - nix flake update
-      - task: host:lock
+      - tack update
 
-  lock:
-    desc: "Reconcile flake.lock without upgrading inputs."
+  look:
+    desc: "Show upstream drift of inputs, without updating."
     cmds:
-      - nix flake lock
-      - task: host:lock
+      - tack look

@@ -1,6 +1,7 @@
 # Android SDK for Flutter (and other mobile) builds.
 # `pkgs.flutter` ships the engine artifacts for Android, but neither the SDK
 # nor a JDK, both of which Gradle needs.
+# ATTENTION: This closure is HEAVY, ~90 GiB
 {
   config,
   pkgs,

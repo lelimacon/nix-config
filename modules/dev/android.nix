@@ -35,7 +35,7 @@ in
   ]
   ++ (with pkgs; [
     androidsdk # emulator, avdmanager, adb, ... (read-only copy).
-    javaPackages.compiler.openjdk21 # used by Gradle.
+    javaPackages.compiler.openjdk25 # used by Gradle.
   ]);
 
   # `sessionVariables` rather than `variables`: PAM sets these early in the

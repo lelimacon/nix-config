@@ -17,6 +17,10 @@ vars:
 
 tasks:
 
+  default:
+    cmds:
+      - task --list
+
   show:
     desc: "Show system generations."
     cmds:

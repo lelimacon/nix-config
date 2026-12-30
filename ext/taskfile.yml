@@ -9,6 +9,10 @@ includes:
 
 tasks:
 
+  default:
+    cmds:
+      - task --list
+
   dev:
     dir: ..
     desc: "Run `develop` script with root path."

@@ -5,6 +5,10 @@ vars:
 
 tasks:
 
+  default:
+    cmds:
+      - task --list
+
   fetch:
     desc: "Fetch packages."
     cmds:

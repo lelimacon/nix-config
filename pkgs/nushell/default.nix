@@ -7,6 +7,9 @@
 let
   configDir = "~/.config/Nushell-nix-wrapper";
   privateConfigPath = "${configDir}/private.config.nu";
+  # Pinned store copy of this repo (`toString` would strip the reference and
+  # leave us pointing at a GC'd fetchGit path).
+  root = "${../..}";
 in
 wrappers.wrappers.nushell.wrap
 {
@@ -14,7 +17,7 @@ wrappers.wrappers.nushell.wrap
 
   "env.nu".content =
   ''
-    $env.STORE_ROOT = "${toString ../..}"
+    $env.STORE_ROOT = "${root}"
 
     # Starship.
     mkdir ~/.cache/starship
@@ -33,7 +36,7 @@ wrappers.wrappers.nushell.wrap
     (builtins.readFile ./config.nu)
     + ''
       # aws-login must be a custom --env command (not the packaged binary) to export AWS_PROFILE.
-      source ${toString ../../ext/scripts/aws-login.nu}
+      source ${root}/ext/scripts/aws-login.nu
 
       # Load private config (env.nu creates it if missing).
       source "${privateConfigPath}"

@@ -56,7 +56,7 @@
 
   environment.variables =
   {
-    STORE_ROOT = toString ../..;
+    STORE_ROOT = "${../..}";
   };
 
   environment.extraInit =

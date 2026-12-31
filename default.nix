@@ -66,6 +66,9 @@ let
       ff08-amd = lib.mkHost ./hosts/ff08-amd
       {
       };
+      ff08-amd-rescue = lib.mkHost ./hosts/ff08-amd-rescue
+      {
+      };
       surfaceLaptop3 = lib.mkHost ./hosts/surfaceLaptop3
       {
         nixpkgs = "nixpkgs-25-11";

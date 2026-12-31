@@ -24,7 +24,7 @@ tasks:
   show:
     desc: "Show system generations."
     cmds:
-      - nix-env --list-generations --profile /nix/var/nix/profiles/system
+      - sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
 
   diff:
     desc: "Build configuration, do not activate but show changes."
@@ -80,3 +80,8 @@ tasks:
     desc: "Build configuration, make it default, but switch on next boot."
     cmds:
       - task --taskfile "taskfile.{{.OS}}.yml" boot
+
+  rescue:gen:
+    desc: "Rebuild the rescue system, replacing its previous generation."
+    cmds:
+      - task --taskfile "taskfile.{{.OS}}.yml" rescue:gen

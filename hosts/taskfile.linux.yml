@@ -56,3 +56,11 @@ tasks:
     platforms: [linux]
     cmds:
       - sudo env NIX_REMOTE=daemon nixos-rebuild boot -f "{{.ROOT}}" -A "nixosConfigurations.{{.HOST_NAME}}"
+
+  rescue:gen:
+    desc: "Rebuild the rescue system, replacing its previous generation."
+    platforms: [linux]
+    cmds:
+      - sudo nixos-rebuild boot -p rescue -f "{{.ROOT}}" -A "nixosConfigurations.{{.HOST_NAME}}-rescue"
+      - sudo nix-env --delete-generations old --profile /nix/var/nix/profiles/system-profiles/rescue
+      - sudo /run/current-system/bin/switch-to-configuration boot

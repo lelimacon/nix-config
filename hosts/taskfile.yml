@@ -35,6 +35,7 @@ tasks:
     desc: "Garbage collect unused objects and +2 generations."
     cmds:
       - sudo nix-env --delete-generations +2 --profile /nix/var/nix/profiles/system
+      - sudo /run/current-system/bin/switch-to-configuration boot
       - nix-store --gc
 
   repair:

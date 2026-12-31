@@ -3,11 +3,12 @@ namespace view
 const ROW_H: f32 = 24.0
 const LIST_CHROME_H: f32 = 150.0
 
-@derive(Copy, Eq)
+@derive(Eq)
 enum Msg {
     Scroll(f32, f32)
     ToggleDirect
     ToggleCurrent
+    Search(str)
 }
 
 struct GenTotal { gen: u64, bytes: u64 }
@@ -19,6 +20,7 @@ struct State {
     scroll: f32 = 0.0
     only_direct: bool = false
     only_current: bool = false
+    query: str = ""
     current_gen: u64 = 0
     oldest_gen: u64 = 0
 }
@@ -60,9 +62,12 @@ fn new_state(move packages: Vec<Package>) -> State {
 
 fn apply_filters(mut s: State) {
     s.shown.clear()
+    let has_query = !s.query.is_empty()
+    let needle = std.text.ascii_lower_str(s.query)
     for i in 0..s.packages.len() {
         if s.only_direct && !s.packages[i].direct { continue }
         if s.only_current && !s.packages[i].current { continue }
+        if has_query && !std.text.ascii_lower_str(s.packages[i].name).contains(needle) { continue }
         s.shown.push(i)
     }
     s.scroll = 0.0
@@ -89,6 +94,10 @@ fn draw(s: State, mut v: ui.View<Msg>) {
     let track_st = v.style(ui.Style { bg: .Some(t.bg), radius: 4.0 })
     let thumb_st = v.style(ui.Style { bg: .Some(t.accent), radius: 3.0 })
     let bar_st = v.style(ui.Style { bg: .Some(t.border), radius: 5.0, clip_children: true })
+    let search_st = v.style(ui.Style {
+        bg: .Some(t.surface), radius: 6.0, border_w: 1.0, border: .Some(t.border)
+        pad: ui.Insets.xy(8.0, 0.0), font: ui.Font.sized(12.5, ui.FACE_REGULAR), color: .Some(t.text)
+    })
 
     let vp = v.vp()
     let inner_w = if vp.w > 40.0 { vp.w - 40.0 } else { 0.0 }
@@ -141,6 +150,7 @@ fn draw(s: State, mut v: ui.View<Msg>) {
         v.row("head", ui.Box { h: .Fixed(28.0), align: .Center, gap: 12.0 }) { mut v =>
             v.text("title", "System packages", title)
             v.space()
+            v.field("search", "Filter", s.query, ui.FieldSpec { w: .Fixed(170.0), h: .Fixed(28.0), style: search_st }, |move text| .Search(move text))
             ui.kit.checkbox(mut v, "only_direct", "Direct only", direct_state, .ToggleDirect, .Dark)
             ui.kit.checkbox(mut v, "only_current", "Current gen only", current_state, .ToggleCurrent, .Dark)
             v.text("count", "${s.shown.len()} of ${s.packages.len()} packages", muted)
@@ -202,6 +212,10 @@ fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
             s.only_current = !s.only_current
             apply_filters(mut s)
         }
+        .Search(value) => {
+            s.query = value.clone()
+            apply_filters(mut s)
+        }
     }
     move cmds
 }
@@ -222,5 +236,17 @@ test "wheel scrolls table and header stays fixed" {
         assert w.slab.v.decl.find(ui.key("root").child("table").child("thead").child("hname")) is .Some(_)
         assert w.slab.v.decl.find(ui.key("root").child("table").child("thead").child("hver")) is .Some(_)
         assert w.slab.v.decl.find(ui.key("root").child("chart").child("bar")) is .Some(_)
+        assert w.slab.v.decl.find(ui.key("root").child("head").child("search")) is .Some(_)
     }
+}
+
+test "search filters package names case-insensitively" {
+    let packages: Vec<Package> = []
+    packages.push(Package { path: "", name: "Rider", version: "1.0", bytes: 10, size: "10 B", gen: 24, current: true, direct: true })
+    packages.push(Package { path: "", name: "WebStorm", version: "1.0", bytes: 20, size: "20 B", gen: 24, current: true, direct: false })
+    let app = new_state(move packages)
+    app.query = "rid"
+    apply_filters(mut app)
+    assert app.shown.len() == 1u64
+    assert app.packages[app.shown[0u64]].name == "Rider"
 }
